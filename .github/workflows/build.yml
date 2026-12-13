@@ -1,5 +1,4 @@
 name: Build
-
 on:
   schedule:
     - cron: "0 2 * * 1"
@@ -9,23 +8,22 @@ on:
       - main
     paths-ignore:
       - "README.md"
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
-
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Add toolchain setup steps (e.g. actions/setup-java) here if the build needs them.
-
-      - name: Apply patches and build
+      - name: Apply Patches and Build
         run: bash scripts/build.sh
-
       - name: Summarize
         id: config
         run: |
@@ -34,10 +32,9 @@ jobs:
           echo "Built against [\`${REF:0:7}\`](${UPSTREAM_REPO%.git}/commit/$REF) of $UPSTREAM_REPO" >> "$GITHUB_STEP_SUMMARY"
           echo "artifacts=${BUILD_ARTIFACTS:+$WORK_DIR/$BUILD_ARTIFACTS}" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
-
-      - name: Upload artifacts
+      - name: Upload Artifacts to GitHub
         if: steps.config.outputs.artifacts != ''
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.config.outputs.name }}
           path: ${{ steps.config.outputs.artifacts }}
